@@ -1,4 +1,4 @@
-# node-red-dashboard-2-ui-map
+# @cgjgh/node-red-dashboard-2-ui-map
 
 A native interactive **Leaflet** map widget for **FlowFuse Node-RED Dashboard 2.0** (`@flowfuse/node-red-dashboard`).
 
@@ -21,7 +21,7 @@ Drop it onto any Dashboard 2.0 page without iframes, proxy redirect headaches, o
 
 ### Via Node-RED Palette Manager
 1. Ensure `@flowfuse/node-red-dashboard` (`>=1.10.0`) is installed.
-2. Open **Menu → Manage Palette → Install** and search for `node-red-dashboard-2-ui-map`.
+2. Open **Menu → Manage Palette → Install** and search for `@cgjgh/node-red-dashboard-2-ui-map`.
 3. Restart Node-RED if prompted.
 
 ### From a Local Checkout
