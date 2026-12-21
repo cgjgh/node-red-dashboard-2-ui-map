@@ -1,0 +1,70 @@
+{
+  "name": "node-red-dashboard-2-ui-map",
+  "version": "1.0.0",
+  "description": "Native interactive Leaflet map widget for FlowFuse Node-RED Dashboard 2.0 with markers, clustering, live tracks, geofences, GeoJSON, heatmaps, drawing tools, and offline/custom tile servers.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cgjgh/node-red-dashboard-2-ui-map.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cgjgh/node-red-dashboard-2-ui-map/issues"
+  },
+  "homepage": "https://github.com/cgjgh/node-red-dashboard-2-ui-map#readme",
+  "keywords": [
+    "node-red",
+    "node-red-dashboard-2",
+    "flowfuse",
+    "dashboard-2",
+    "ui-map",
+    "map",
+    "leaflet",
+    "geojson",
+    "heatmap",
+    "geofence",
+    "tracking"
+  ],
+  "files": [
+    "lib/",
+    "nodes/",
+    "resources/",
+    "examples/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "dev": "NODE_ENV=development vite build --watch",
+    "test": "node --test test/*.test.js"
+  },
+  "node-red": {
+    "version": ">=3.0.0",
+    "nodes": {
+      "ui-map": "nodes/ui-map.js"
+    }
+  },
+  "node-red-dashboard-2": {
+    "version": "1.10.0",
+    "widgets": {
+      "ui-map": {
+        "output": "ui-map.umd.js",
+        "component": "UIMap"
+      }
+    }
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "leaflet.markercluster": "^1.5.3"
+  },
+  "peerDependencies": {
+    "@flowfuse/node-red-dashboard": ">=1.10.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.1.0",
+    "vite": "^5.4.0",
+    "vite-plugin-css-injected-by-js": "^3.5.0",
+    "vite-plugin-static-copy": "^1.0.6",
+    "vue": "^3.4.0",
+    "vuex": "^4.1.0"
+  }
+}

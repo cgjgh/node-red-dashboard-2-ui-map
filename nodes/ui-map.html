@@ -1,0 +1,250 @@
+<script type="text/javascript">
+  (function () {
+    function toggleCustomTileFields () {
+      var layer = $('#node-input-baseLayer').val()
+      var showCustom = layer === 'custom' || layer === 'wms'
+      var showWms = layer === 'wms'
+      $('.ui-map-custom-row').toggle(showCustom)
+      $('.ui-map-wms-row').toggle(showWms)
+    }
+
+    RED.nodes.registerType('ui-map', {
+      category: 'dashboard 2',
+      color: '#2196F3',
+      defaults: {
+        group: { type: 'ui-group', required: true },
+        name: { value: '' },
+        label: { value: '' },
+        order: { value: 0 },
+        width: {
+          value: 0,
+          validate: function (v) {
+            var width = v || 0
+            var currentGroup = $('#node-input-group').val() || this.group
+            var groupNode = RED.nodes.node(currentGroup)
+            var valid = !groupNode || +width <= +groupNode.width
+            $('#node-input-size').toggleClass('input-error', !valid)
+            return valid
+          }
+        },
+        height: { value: 8 },
+        lat: { value: 37.7749, validate: RED.validators.number() },
+        lng: { value: -122.4194, validate: RED.validators.number() },
+        zoom: { value: 12, validate: RED.validators.number() },
+        minZoom: { value: 1, validate: RED.validators.number() },
+        maxZoom: { value: 19, validate: RED.validators.number() },
+        baseLayer: { value: 'auto' },
+        customTileUrl: { value: '' },
+        customTileAttribution: { value: '' },
+        wmsLayers: { value: '' },
+        cluster: { value: false },
+        autoTrack: { value: false },
+        maxTrackPoints: { value: 100, validate: RED.validators.number() },
+        showLayerControl: { value: true },
+        showScale: { value: true },
+        showCoords: { value: true },
+        showFitButton: { value: true },
+        enableDraw: { value: false },
+        emitMapClick: { value: true },
+        emitMarkerClick: { value: true },
+        emitViewChange: { value: false },
+        allowRawHtml: { value: false },
+        passthru: { value: false }
+      },
+      inputs: 1,
+      outputs: 1,
+      icon: 'font-awesome/fa-map-marker',
+      paletteLabel: 'map',
+      label: function () {
+        return this.name || this.label || 'map'
+      },
+      labelStyle: function () {
+        return this.name ? 'node_label_italic' : ''
+      },
+      oneditprepare: function () {
+        var $size = $('#node-input-size')
+        if (typeof $size.ffElementSizer === 'function') {
+          $size.ffElementSizer({
+            width: '#node-input-width',
+            height: '#node-input-height',
+            group: '#node-input-group'
+          })
+        } else if (typeof $size.elementSizer === 'function') {
+          $size.elementSizer({
+            width: '#node-input-width',
+            height: '#node-input-height',
+            group: '#node-input-group'
+          })
+        }
+
+        $('#node-input-baseLayer').on('change', toggleCustomTileFields)
+        toggleCustomTileFields()
+      }
+    })
+  })()
+</script>
+
+<script type="text/html" data-template-name="ui-map">
+  <div class="form-row">
+    <label for="node-input-group"><i class="fa fa-table"></i> Group</label>
+    <input type="text" id="node-input-group">
+  </div>
+  <div class="form-row">
+    <label><i class="fa fa-object-group"></i> Size</label>
+    <input type="hidden" id="node-input-width">
+    <input type="hidden" id="node-input-height">
+    <input type="hidden" id="node-input-order">
+    <button class="editor-button" id="node-input-size"></button>
+  </div>
+  <div class="form-row">
+    <label for="node-input-label"><i class="fa fa-i-cursor"></i> Label</label>
+    <input type="text" id="node-input-label" placeholder="Optional header label">
+  </div>
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-input-name" placeholder="Node name">
+  </div>
+
+  <hr>
+  <h4>Initial View &amp; Tiles</h4>
+  <div class="form-row">
+    <label for="node-input-lat"><i class="fa fa-crosshairs"></i> Latitude</label>
+    <input type="number" id="node-input-lat" step="any" style="width: 140px;">
+    <label for="node-input-lng" style="width: 75px; margin-left: 12px;">Longitude</label>
+    <input type="number" id="node-input-lng" step="any" style="width: 140px;">
+  </div>
+  <div class="form-row">
+    <label for="node-input-zoom"><i class="fa fa-search-plus"></i> Zoom</label>
+    <input type="number" id="node-input-zoom" min="0" max="22" style="width: 80px;">
+    <label for="node-input-minZoom" style="width: 60px; margin-left: 12px;">Min</label>
+    <input type="number" id="node-input-minZoom" min="0" max="22" style="width: 70px;">
+    <label for="node-input-maxZoom" style="width: 60px; margin-left: 12px;">Max</label>
+    <input type="number" id="node-input-maxZoom" min="0" max="22" style="width: 70px;">
+  </div>
+  <div class="form-row">
+    <label for="node-input-baseLayer"><i class="fa fa-map"></i> Base Layer</label>
+    <select id="node-input-baseLayer" style="width: 70%;">
+      <option value="auto">Auto (matches Dashboard Light/Dark theme)</option>
+      <option value="osm">OpenStreetMap</option>
+      <option value="esri-light">Light Gray (Esri Canvas)</option>
+      <option value="esri-dark">Dark Gray (Esri Canvas)</option>
+      <option value="topo">Topo (OpenTopoMap)</option>
+      <option value="satellite">Satellite (Esri World Imagery)</option>
+      <option value="custom">Custom XYZ Tile Server</option>
+      <option value="wms">Custom WMS Server</option>
+    </select>
+  </div>
+  <div class="form-row ui-map-custom-row">
+    <label for="node-input-customTileUrl"><i class="fa fa-globe"></i> Tile URL</label>
+    <input type="text" id="node-input-customTileUrl" placeholder="https://tiles.example.com/{z}/{x}/{y}.png">
+  </div>
+  <div class="form-row ui-map-wms-row">
+    <label for="node-input-wmsLayers"><i class="fa fa-clone"></i> WMS Layers</label>
+    <input type="text" id="node-input-wmsLayers" placeholder="layer1,layer2">
+  </div>
+  <div class="form-row ui-map-custom-row">
+    <label for="node-input-customTileAttribution"><i class="fa fa-copyright"></i> Attribution</label>
+    <input type="text" id="node-input-customTileAttribution" placeholder="Optional attribution HTML/text">
+  </div>
+
+  <hr>
+  <h4>Features &amp; Controls</h4>
+  <div class="form-row">
+    <label><i class="fa fa-cogs"></i> Markers</label>
+    <label style="width:auto;margin-right:16px;"><input type="checkbox" id="node-input-cluster" style="width:auto;vertical-align:baseline;margin-right:5px;">Cluster markers</label>
+    <label style="width:auto;"><input type="checkbox" id="node-input-autoTrack" style="width:auto;vertical-align:baseline;margin-right:5px;">Auto-track trails</label>
+  </div>
+  <div class="form-row">
+    <label for="node-input-maxTrackPoints"><i class="fa fa-history"></i> Max Track Pts</label>
+    <input type="number" id="node-input-maxTrackPoints" min="1" max="5000" style="width: 120px;">
+  </div>
+  <div class="form-row">
+    <label><i class="fa fa-sliders"></i> Overlays</label>
+    <label style="width:auto;margin-right:12px;"><input type="checkbox" id="node-input-showLayerControl" style="width:auto;vertical-align:baseline;margin-right:4px;">Layer switcher</label>
+    <label style="width:auto;margin-right:12px;"><input type="checkbox" id="node-input-showScale" style="width:auto;vertical-align:baseline;margin-right:4px;">Scale bar</label>
+    <label style="width:auto;margin-right:12px;"><input type="checkbox" id="node-input-showCoords" style="width:auto;vertical-align:baseline;margin-right:4px;">Cursor coords</label>
+    <label style="width:auto;"><input type="checkbox" id="node-input-showFitButton" style="width:auto;vertical-align:baseline;margin-right:4px;">Fit button</label>
+  </div>
+  <div class="form-row">
+    <label><i class="fa fa-pencil"></i> Drawing</label>
+    <label style="width:auto;"><input type="checkbox" id="node-input-enableDraw" style="width:auto;vertical-align:baseline;margin-right:5px;">Enable interactive draw toolbar (marker, polyline, polygon, circle)</label>
+  </div>
+
+  <hr>
+  <h4>Events &amp; Security</h4>
+  <div class="form-row">
+    <label><i class="fa fa-paper-plane"></i> Emit Events</label>
+    <label style="width:auto;margin-right:12px;"><input type="checkbox" id="node-input-emitMapClick" style="width:auto;vertical-align:baseline;margin-right:4px;">Map click</label>
+    <label style="width:auto;margin-right:12px;"><input type="checkbox" id="node-input-emitMarkerClick" style="width:auto;vertical-align:baseline;margin-right:4px;">Marker/shape click</label>
+    <label style="width:auto;"><input type="checkbox" id="node-input-emitViewChange" style="width:auto;vertical-align:baseline;margin-right:4px;">Pan/zoom change</label>
+  </div>
+  <div class="form-row">
+    <label><i class="fa fa-shield"></i> Options</label>
+    <label style="width:auto;margin-right:16px;"><input type="checkbox" id="node-input-passthru" style="width:auto;vertical-align:baseline;margin-right:5px;">Pass through input messages</label>
+    <label style="width:auto;"><input type="checkbox" id="node-input-allowRawHtml" style="width:auto;vertical-align:baseline;margin-right:5px;">Allow raw HTML in popups</label>
+  </div>
+</script>
+
+<script type="text/markdown" data-help-name="ui-map">
+A native interactive **Leaflet** map widget for FlowFuse Node-RED Dashboard 2.0. Supports custom SVG markers, marker clustering, live vehicle tracking trails, geofences, GeoJSON, canvas heatmaps, interactive drawing tools, and custom/offline XYZ or WMS tile servers.
+
+### Input (`msg.payload`)
+
+Send a single object, an array of objects, or a command object. Coordinates accept `lat` + `lng` or `lat` + `lon`.
+
+**Marker**
+```json
+{
+  "name": "truck-1",
+  "lat": 37.7749,
+  "lng": -122.4194,
+  "iconShape": "arrow",
+  "iconColor": "#2196F3",
+  "mdiIcon": "truck",
+  "bearing": 45,
+  "pulse": true,
+  "draggable": false,
+  "track": true,
+  "layer": "Fleet",
+  "tooltip": "Truck 1",
+  "popup": "<b>Truck 1</b><br>Speed: 42 km/h"
+}
+```
+Supported `iconShape` values: `pin`, `circle`, `arrow`, `square`, `diamond`.
+
+**Delete item**
+```json
+{ "name": "truck-1", "deleted": true }
+```
+
+**Shapes** (`type`: `circle`, `polygon`, `polyline`, `rectangle`, `geojson`)
+```json
+{ "name": "zone-a", "type": "circle", "lat": 37.77, "lng": -122.42, "radius": 500, "color": "#4CAF50", "fillOpacity": 0.2, "layer": "Geofences" }
+{ "name": "fence-1", "type": "polygon", "points": [[37.78,-122.43],[37.78,-122.41],[37.76,-122.41]], "color": "#FF9800", "layer": "Geofences" }
+{ "name": "route-1", "type": "polyline", "points": [[37.77,-122.42],[37.78,-122.40]], "color": "#2196F3", "weight": 3 }
+{ "name": "box-1", "type": "rectangle", "bounds": [[37.76,-122.44],[37.78,-122.42]], "color": "#9C27B0" }
+{ "name": "feature-1", "type": "geojson", "geojson": { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-122.42, 37.77] } } }
+```
+
+**Commands** (set `msg.payload.command` or `msg.command`)
+- `clear` (optional `layer`)
+- `clearTracks` (optional `name`)
+- `delete` (`name`, optional `keepTrack`)
+- `flyTo` / `pan` (`lat`, `lng`/`lon`, optional `zoom`, `animate`)
+- `fitBounds` (optional `layer`, `padding`)
+- `setLayer` (`layer`: `auto`, `osm`, `esri-light`, `esri-dark`, `topo`, `satellite`, `custom`, `wms`)
+- `setHeatmap` (`points`: `[[lat, lng, intensity], ...]`, optional `radius`, `blur`, `max`)
+
+### Dynamic Properties (`msg.ui_update`)
+Override `label`, `baseLayer`, `cluster`, `showLayerControl`, `showScale`, `showCoords`, `showFitButton`, `enableDraw`, `autoTrack`, `maxTrackPoints`, `enabled`, `visible`, or `class`.
+
+### Output Events
+Events emit with `msg.topic = "ui-map/<event>"` and `msg.payload.event`:
+- `click` (`lat`, `lng`)
+- `marker-click` (`name`, `lat`, `lng`, `layer`, `data`)
+- `marker-drag` (`name`, `lat`, `lng`, `layer`, `data`)
+- `shape-click` (`name`, `type`, `layer`, `data`)
+- `draw` (`item`)
+- `view` (`lat`, `lng`, `zoom`, `bounds`)
+- `layer-change` (`baseLayer`)
+</script>

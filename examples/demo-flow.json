@@ -1,0 +1,435 @@
+[
+  {
+    "id": "tab-ui-map-demo",
+    "type": "tab",
+    "label": "UI Map Demo",
+    "disabled": false,
+    "info": "Interactive demo showcasing node-red-dashboard-2-ui-map features: custom SVG markers, heading arrows, pulsing alarms, live vehicle tracks, geofence shapes, GeoJSON, heatmap, layer switching, and click/draw events."
+  },
+  {
+    "id": "base-demo",
+    "type": "ui-base",
+    "name": "Dashboard 2.0",
+    "path": "/dashboard",
+    "appIcon": "",
+    "includeClientData": true,
+    "acceptsClientConfig": [
+      "ui-notification",
+      "ui-control"
+    ],
+    "showPathInSidebar": false,
+    "navigationStyle": "default",
+    "titleBarStyle": "default"
+  },
+  {
+    "id": "theme-demo",
+    "type": "ui-theme",
+    "name": "Default Theme",
+    "colors": {
+      "surface": "#ffffff",
+      "primary": "#0094ce",
+      "bgPage": "#eeeeee",
+      "groupBg": "#ffffff",
+      "groupOutline": "#cccccc"
+    },
+    "sizes": {
+      "density": "default",
+      "pagePadding": "12px",
+      "groupGap": "12px",
+      "groupBorderRadius": "6px",
+      "widgetGap": "12px"
+    }
+  },
+  {
+    "id": "page-map-demo",
+    "type": "ui-page",
+    "name": "Live Fleet Map",
+    "ui": "base-demo",
+    "path": "/map-demo",
+    "icon": "mdi-map-marker-radius",
+    "layout": "grid",
+    "theme": "theme-demo",
+    "breakpoints": [
+      { "name": "Default", "px": "0", "cols": "3" },
+      { "name": "Tablet", "px": "576", "cols": "6" },
+      { "name": "Small Desktop", "px": "768", "cols": "9" },
+      { "name": "Desktop", "px": "1024", "cols": "12" }
+    ],
+    "order": 1,
+    "className": "",
+    "visible": true,
+    "disabled": false
+  },
+  {
+    "id": "group-map-main",
+    "type": "ui-group",
+    "name": "Fleet & Geofence Map",
+    "page": "page-map-demo",
+    "width": "12",
+    "height": "1",
+    "order": 1,
+    "showTitle": true,
+    "className": "",
+    "visible": true,
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "group-map-controls",
+    "type": "ui-group",
+    "name": "Controls & Last Event",
+    "page": "page-map-demo",
+    "width": "12",
+    "height": "1",
+    "order": 2,
+    "showTitle": true,
+    "className": "",
+    "visible": true,
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "node-ui-map-demo",
+    "type": "ui-map",
+    "z": "tab-ui-map-demo",
+    "group": "group-map-main",
+    "name": "Demo Map",
+    "label": "San Francisco Fleet Overview",
+    "order": 1,
+    "width": "12",
+    "height": "9",
+    "lat": 37.7749,
+    "lng": -122.4194,
+    "zoom": 13,
+    "minZoom": 2,
+    "maxZoom": 19,
+    "baseLayer": "auto",
+    "customTileUrl": "",
+    "customTileAttribution": "",
+    "wmsLayers": "",
+    "cluster": false,
+    "autoTrack": true,
+    "maxTrackPoints": 60,
+    "showLayerControl": true,
+    "showScale": true,
+    "showCoords": true,
+    "showFitButton": true,
+    "enableDraw": true,
+    "emitMapClick": true,
+    "emitMarkerClick": true,
+    "emitViewChange": false,
+    "allowRawHtml": false,
+    "passthru": false,
+    "x": 770,
+    "y": 240,
+    "wires": [
+      [
+        "debug-map-events",
+        "fn-format-last-event"
+      ]
+    ]
+  },
+  {
+    "id": "inject-seed-all",
+    "type": "inject",
+    "z": "tab-ui-map-demo",
+    "name": "Load Fleet + Zones",
+    "props": [
+      { "p": "payload" }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "0.5",
+    "topic": "",
+    "payload": "[{\"name\":\"truck-1\",\"lat\":37.7795,\"lng\":-122.4193,\"iconShape\":\"arrow\",\"iconColor\":\"#2196F3\",\"bearing\":115,\"track\":true,\"layer\":\"Fleet\",\"tooltip\":\"Truck 1 (Moving)\",\"popup\":\"<b>Truck 1</b><br>Status: En route<br>Speed: 42 km/h\",\"data\":{\"vehicleId\":\"T-101\",\"speed\":42}},{\"name\":\"truck-2\",\"lat\":37.7685,\"lng\":-122.4310,\"iconShape\":\"arrow\",\"iconColor\":\"#4CAF50\",\"bearing\":25,\"track\":true,\"layer\":\"Fleet\",\"tooltip\":\"Truck 2 (Delivering)\",\"popup\":\"<b>Truck 2</b><br>Status: On schedule<br>Speed: 31 km/h\",\"data\":{\"vehicleId\":\"T-102\",\"speed\":31}},{\"name\":\"alarm-site\",\"lat\":37.7745,\"lng\":-122.4040,\"iconShape\":\"pin\",\"iconColor\":\"#F44336\",\"pulse\":true,\"draggable\":true,\"layer\":\"Alerts\",\"tooltip\":\"Alert: High Temp\",\"popup\":\"<b>Substation East</b><br>Alert: High temperature<br><i>Drag to reposition</i>\",\"data\":{\"severity\":\"high\"}},{\"name\":\"hub-hq\",\"lat\":37.7845,\"lng\":-122.4080,\"iconShape\":\"square\",\"iconColor\":\"#673AB7\",\"mdiIcon\":\"warehouse\",\"layer\":\"Sites\",\"tooltip\":\"Main Depot\",\"popup\":\"<b>SF Distribution Hub</b><br>Bays open: 6/8\"},{\"name\":\"safety-ring\",\"type\":\"circle\",\"lat\":37.7745,\"lng\":-122.4040,\"radius\":450,\"color\":\"#F44336\",\"fillColor\":\"#F44336\",\"fillOpacity\":0.14,\"weight\":2,\"layer\":\"Geofences\",\"tooltip\":\"Alert Perimeter (450m)\"},{\"name\":\"downtown-zone\",\"type\":\"polygon\",\"points\":[[37.788,-122.426],[37.789,-122.406],[37.776,-122.405],[37.774,-122.424]],\"color\":\"#FF9800\",\"fillColor\":\"#FF9800\",\"fillOpacity\":0.12,\"weight\":2,\"layer\":\"Geofences\",\"popup\":\"<b>Downtown Geofence</b><br>Max speed: 35 km/h\"},{\"name\":\"delivery-geojson\",\"type\":\"geojson\",\"color\":\"#00BCD4\",\"weight\":4,\"layer\":\"Routes\",\"tooltip\":\"Planned Corridor\",\"geojson\":{\"type\":\"Feature\",\"properties\":{\"name\":\"Corridor A\"},\"geometry\":{\"type\":\"LineString\",\"coordinates\":[[-122.431,37.7685],[-122.423,37.7735],[-122.4193,37.7795],[-122.408,37.7845]]}}}]",
+    "payloadType": "json",
+    "x": 210,
+    "y": 100,
+    "wires": [
+      [
+        "node-ui-map-demo"
+      ]
+    ]
+  },
+  {
+    "id": "btn-seed-fleet",
+    "type": "ui-button",
+    "z": "tab-ui-map-demo",
+    "group": "group-map-controls",
+    "name": "Load Demo Data",
+    "label": "Load Fleet & Zones",
+    "order": 1,
+    "width": "2",
+    "height": "1",
+    "passthru": false,
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "mdi-map-plus",
+    "payload": "seed",
+    "payloadType": "str",
+    "topic": "seed",
+    "x": 190,
+    "y": 160,
+    "wires": [
+      [
+        "fn-seed-data"
+      ]
+    ]
+  },
+  {
+    "id": "fn-seed-data",
+    "type": "function",
+    "z": "tab-ui-map-demo",
+    "name": "Build Demo Payload",
+    "func": "msg.payload = [\n  { name: 'truck-1', lat: 37.7795, lng: -122.4193, iconShape: 'arrow', iconColor: '#2196F3', bearing: 115, track: true, layer: 'Fleet', tooltip: 'Truck 1 (Moving)', popup: '<b>Truck 1</b><br>Status: En route', data: { vehicleId: 'T-101' } },\n  { name: 'truck-2', lat: 37.7685, lng: -122.4310, iconShape: 'arrow', iconColor: '#4CAF50', bearing: 25, track: true, layer: 'Fleet', tooltip: 'Truck 2 (Delivering)', popup: '<b>Truck 2</b><br>Status: On schedule', data: { vehicleId: 'T-102' } },\n  { name: 'alarm-site', lat: 37.7745, lng: -122.4040, iconShape: 'pin', iconColor: '#F44336', pulse: true, draggable: true, layer: 'Alerts', tooltip: 'Alert: High Temp', popup: '<b>Substation East</b><br>Drag to reposition' },\n  { name: 'safety-ring', type: 'circle', lat: 37.7745, lng: -122.4040, radius: 450, color: '#F44336', fillOpacity: 0.14, weight: 2, layer: 'Geofences' },\n  { name: 'downtown-zone', type: 'polygon', points: [[37.788, -122.426], [37.789, -122.406], [37.776, -122.405], [37.774, -122.424]], color: '#FF9800', fillOpacity: 0.12, weight: 2, layer: 'Geofences', popup: '<b>Downtown Geofence</b>' }\n];\nreturn msg;",
+    "outputs": 1,
+    "x": 450,
+    "y": 160,
+    "wires": [
+      [
+        "node-ui-map-demo"
+      ]
+    ]
+  },
+  {
+    "id": "btn-step-gps",
+    "type": "ui-button",
+    "z": "tab-ui-map-demo",
+    "group": "group-map-controls",
+    "name": "Step Vehicles",
+    "label": "Simulate Move",
+    "order": 2,
+    "width": "2",
+    "height": "1",
+    "passthru": false,
+    "icon": "mdi-truck-fast",
+    "payload": "step",
+    "payloadType": "str",
+    "topic": "step",
+    "x": 190,
+    "y": 220,
+    "wires": [
+      [
+        "fn-step-vehicles"
+      ]
+    ]
+  },
+  {
+    "id": "inject-step-gps",
+    "type": "inject",
+    "z": "tab-ui-map-demo",
+    "name": "Step Fleet Once",
+    "props": [
+      { "p": "payload" }
+    ],
+    "repeat": "",
+    "once": false,
+    "topic": "step",
+    "payload": "step",
+    "payloadType": "str",
+    "x": 190,
+    "y": 260,
+    "wires": [
+      [
+        "fn-step-vehicles"
+      ]
+    ]
+  },
+  {
+    "id": "fn-step-vehicles",
+    "type": "function",
+    "z": "tab-ui-map-demo",
+    "name": "Advance Fleet GPS",
+    "func": "let step = flow.get('demoStep') || 0;\nstep += 1;\nflow.set('demoStep', step);\nconst t = step * 0.3;\nconst t1Lat = 37.7795 + Math.sin(t) * 0.006;\nconst t1Lng = -122.4193 + (step % 10) * 0.002;\nconst t2Lat = 37.7685 + (step % 8) * 0.0022;\nconst t2Lng = -122.4310 + Math.cos(t) * 0.005;\nmsg.payload = [\n  { name: 'truck-1', lat: Number(t1Lat.toFixed(6)), lng: Number(t1Lng.toFixed(6)), iconShape: 'arrow', iconColor: '#2196F3', bearing: Math.round((80 + Math.sin(t) * 35) % 360), track: true, layer: 'Fleet', tooltip: `Truck 1 (Step ${step})`, popup: `<b>Truck 1</b><br>Step: ${step}` },\n  { name: 'truck-2', lat: Number(t2Lat.toFixed(6)), lng: Number(t2Lng.toFixed(6)), iconShape: 'arrow', iconColor: '#4CAF50', bearing: Math.round((15 + Math.cos(t) * 40) % 360), track: true, layer: 'Fleet', tooltip: `Truck 2 (Step ${step})`, popup: `<b>Truck 2</b><br>Step: ${step}` }\n];\nreturn msg;",
+    "outputs": 1,
+    "x": 450,
+    "y": 240,
+    "wires": [
+      [
+        "node-ui-map-demo"
+      ]
+    ]
+  },
+  {
+    "id": "btn-heatmap",
+    "type": "ui-button",
+    "z": "tab-ui-map-demo",
+    "group": "group-map-controls",
+    "name": "Toggle Heatmap",
+    "label": "Show Heatmap",
+    "order": 3,
+    "width": "2",
+    "height": "1",
+    "passthru": false,
+    "icon": "mdi-fire",
+    "payload": "heat",
+    "payloadType": "str",
+    "topic": "heat",
+    "x": 190,
+    "y": 320,
+    "wires": [
+      [
+        "fn-heatmap"
+      ]
+    ]
+  },
+  {
+    "id": "fn-heatmap",
+    "type": "function",
+    "z": "tab-ui-map-demo",
+    "name": "Toggle Heatmap",
+    "func": "const on = !flow.get('demoHeatOn');\nflow.set('demoHeatOn', on);\nif (on) {\n  msg.payload = {\n    command: 'setHeatmap',\n    radius: 30,\n    blur: 20,\n    points: [\n      [37.7795, -122.4193, 0.9],\n      [37.7810, -122.4160, 0.85],\n      [37.7775, -122.4140, 0.95],\n      [37.7745, -122.4040, 1.0],\n      [37.7730, -122.4080, 0.7],\n      [37.7685, -122.4310, 0.6],\n      [37.7845, -122.4080, 0.8]\n    ]\n  };\n} else {\n  msg.payload = { command: 'setHeatmap', points: [] };\n}\nreturn msg;",
+    "outputs": 1,
+    "x": 450,
+    "y": 320,
+    "wires": [
+      [
+        "node-ui-map-demo"
+      ]
+    ]
+  },
+  {
+    "id": "btn-fit",
+    "type": "ui-button",
+    "z": "tab-ui-map-demo",
+    "group": "group-map-controls",
+    "name": "Fit Bounds",
+    "label": "Fit Bounds",
+    "order": 4,
+    "width": "2",
+    "height": "1",
+    "passthru": false,
+    "icon": "mdi-fit-to-screen",
+    "payload": "{\"command\":\"fitBounds\",\"padding\":40}",
+    "payloadType": "json",
+    "topic": "fit",
+    "x": 190,
+    "y": 380,
+    "wires": [
+      [
+        "node-ui-map-demo"
+      ]
+    ]
+  },
+  {
+    "id": "btn-layer-sat",
+    "type": "ui-button",
+    "z": "tab-ui-map-demo",
+    "group": "group-map-controls",
+    "name": "Satellite Layer",
+    "label": "Satellite",
+    "order": 5,
+    "width": "2",
+    "height": "1",
+    "passthru": false,
+    "icon": "mdi-satellite-variant",
+    "payload": "{\"command\":\"setLayer\",\"layer\":\"satellite\"}",
+    "payloadType": "json",
+    "topic": "layer",
+    "x": 190,
+    "y": 430,
+    "wires": [
+      [
+        "node-ui-map-demo"
+      ]
+    ]
+  },
+  {
+    "id": "btn-layer-auto",
+    "type": "ui-button",
+    "z": "tab-ui-map-demo",
+    "group": "group-map-controls",
+    "name": "Auto Layer",
+    "label": "Auto Tiles",
+    "order": 6,
+    "width": "2",
+    "height": "1",
+    "passthru": false,
+    "icon": "mdi-theme-light-dark",
+    "payload": "{\"command\":\"setLayer\",\"layer\":\"auto\"}",
+    "payloadType": "json",
+    "topic": "layer",
+    "x": 190,
+    "y": 480,
+    "wires": [
+      [
+        "node-ui-map-demo"
+      ]
+    ]
+  },
+  {
+    "id": "btn-clear",
+    "type": "ui-button",
+    "z": "tab-ui-map-demo",
+    "group": "group-map-controls",
+    "name": "Clear Map",
+    "label": "Clear All",
+    "order": 7,
+    "width": "2",
+    "height": "1",
+    "passthru": false,
+    "icon": "mdi-delete-outline",
+    "payload": "{\"command\":\"clear\"}",
+    "payloadType": "json",
+    "topic": "clear",
+    "x": 190,
+    "y": 530,
+    "wires": [
+      [
+        "node-ui-map-demo"
+      ]
+    ]
+  },
+  {
+    "id": "debug-map-events",
+    "type": "debug",
+    "z": "tab-ui-map-demo",
+    "name": "Map Events",
+    "active": true,
+    "tosidebar": true,
+    "console": true,
+    "tostatus": true,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "payload.event",
+    "statusType": "msg",
+    "x": 1030,
+    "y": 210,
+    "wires": []
+  },
+  {
+    "id": "fn-format-last-event",
+    "type": "function",
+    "z": "tab-ui-map-demo",
+    "name": "Format Event Text",
+    "func": "msg.payload = JSON.stringify(msg.payload);\nreturn msg;",
+    "outputs": 1,
+    "x": 1030,
+    "y": 270,
+    "wires": [
+      [
+        "text-last-event"
+      ]
+    ]
+  },
+  {
+    "id": "text-last-event",
+    "type": "ui-text",
+    "z": "tab-ui-map-demo",
+    "group": "group-map-controls",
+    "order": 8,
+    "width": "10",
+    "height": "1",
+    "name": "Last Event",
+    "label": "Last Event",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "x": 1240,
+    "y": 270,
+    "wires": []
+  }
+]

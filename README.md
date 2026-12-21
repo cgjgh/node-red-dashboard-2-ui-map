@@ -1,0 +1,122 @@
+# node-red-dashboard-2-ui-map
+
+A native interactive **Leaflet** map widget for **FlowFuse Node-RED Dashboard 2.0** (`@flowfuse/node-red-dashboard`).
+
+Drop it onto any Dashboard 2.0 page without iframes, proxy redirect headaches, or external CDNs for the UI code. State is persisted in Dashboard 2's server-side datastore so markers, trails, shapes, heatmaps, and camera views survive page refreshes and synchronize across clients.
+
+## Features
+
+- **Native Dashboard 2.0 widget** (`ui-map`) using Vue 3 + Leaflet, fully bundled into `resources/ui-map.umd.js`
+- **Custom inline-SVG markers** (`pin`, `circle`, `square`, `diamond`, `arrow` with `bearing` rotation), optional `mdi-*` icon glyph, pulse ring animation, and draggable markers
+- **Live tracking trails** (`track: true` or global `autoTrack`) with configurable FIFO cap (`maxTrackPoints`)
+- **Marker clustering** powered by `leaflet.markercluster`
+- **Shapes & GeoJSON**: `circle`, `polygon`, `polyline`, `rectangle`, and `geojson`
+- **Canvas heatmap layer**: pure-ESM thermal gradient heatmap (`setHeatmap`)
+- **Built-in interactive draw toolbar**: drop pins, draw polylines, polygons, and circles directly on the dashboard and emit them back to Node-RED
+- **Multiple & offline tile servers**: Auto Light/Dark (follows Dashboard 2.0 theme), OpenStreetMap, Esri Light/Dark Gray Canvas, OpenTopoMap, Esri Satellite, Custom **XYZ**, and Custom **WMS**
+- **Responsive layout**: `ResizeObserver` keeps tiles sharp across sidebar/tab switches
+- **Safe by default**: strips `<script>`, `<iframe>`, inline `on*` handlers, and `javascript:` URIs from popup/tooltip HTML unless `allowRawHtml` is enabled
+
+## Installation
+
+### Via Node-RED Palette Manager
+1. Ensure `@flowfuse/node-red-dashboard` (`>=1.10.0`) is installed.
+2. Open **Menu → Manage Palette → Install** and search for `node-red-dashboard-2-ui-map`.
+3. Restart Node-RED if prompted.
+
+### From a Local Checkout
+```bash
+cd /path/to/node-red-dashboard-2-ui-map
+npm install
+npm run build
+
+cd ~/.node-red
+npm install /path/to/node-red-dashboard-2-ui-map
+```
+Restart Node-RED afterwards. Always install via `npm install` in `~/.node-red` so Dashboard 2.0 sees the package under `dependencies` in `package.json`.
+
+## Usage (`msg.payload`)
+
+Send a single object, an array of objects, or a command object. Coordinates accept `{ lat, lng }` or `{ lat, lon }`.
+
+### Markers
+```json
+{
+  "name": "truck-1",
+  "lat": 37.7749,
+  "lng": -122.4194,
+  "iconShape": "arrow",
+  "iconColor": "#2196F3",
+  "textColor": "#ffffff",
+  "mdiIcon": "truck",
+  "bearing": 45,
+  "pulse": true,
+  "draggable": false,
+  "track": true,
+  "trackColor": "#1976D2",
+  "layer": "Fleet",
+  "tooltip": "Truck 1",
+  "popup": "<b>Truck 1</b><br>Speed: 42 km/h",
+  "data": { "vehicleId": "T-101" }
+}
+```
+Delete any marker or shape by sending `{ "name": "truck-1", "deleted": true }`.
+
+### Shapes & GeoJSON
+```json
+{ "name": "zone-a", "type": "circle", "lat": 37.77, "lng": -122.42, "radius": 500, "color": "#4CAF50", "fillOpacity": 0.2, "layer": "Geofences" }
+{ "name": "fence-1", "type": "polygon", "points": [[37.78,-122.43],[37.78,-122.41],[37.76,-122.41]], "color": "#FF9800", "layer": "Geofences" }
+{ "name": "route-1", "type": "polyline", "points": [[37.77,-122.42],[37.78,-122.40]], "color": "#2196F3", "weight": 3 }
+{ "name": "box-1", "type": "rectangle", "bounds": [[37.76,-122.44],[37.78,-122.42]], "color": "#9C27B0" }
+{ "name": "corridor", "type": "geojson", "geojson": { "type": "Feature", "geometry": { "type": "LineString", "coordinates": [[-122.43,37.76],[-122.40,37.78]] } } }
+```
+
+### Commands
+Set `msg.payload.command` (or top-level `msg.command`):
+
+| Command | Properties | Description |
+| --- | --- | --- |
+| `clear` | `layer?` | Clears all overlays (or only items in `layer`) |
+| `clearTracks` | `name?` | Clears all trails (or one marker's trail) |
+| `delete` | `name`, `keepTrack?` | Deletes a marker/shape and optionally preserves its trail |
+| `flyTo` / `pan` | `lat`, `lng`/`lon`, `zoom?`, `animate?`, `duration?` | Smoothly moves the camera and persists the view |
+| `fitBounds` | `layer?`, `padding?` | Fits viewport to all overlays (or a single layer) |
+| `setLayer` | `layer` | Switches base tile layer (`auto`, `osm`, `esri-light`, `esri-dark`, `topo`, `satellite`, `custom`, `wms`) |
+| `setHeatmap` | `points`, `radius?`, `blur?`, `max?` | Replaces heatmap points (`[[lat, lng, intensity], ...]`) |
+
+### Dynamic Properties (`msg.ui_update`)
+Override widget settings at runtime:
+`label`, `baseLayer`, `customTileUrl`, `customTileAttribution`, `wmsLayers`, `cluster`, `showLayerControl`, `showScale`, `showCoords`, `showFitButton`, `enableDraw`, `autoTrack`, `maxTrackPoints`, `allowRawHtml`, plus standard Dashboard 2.0 `enabled`, `visible`, and `class`.
+
+## Output Events
+
+All interactive events emit on the node output with `msg.topic = "ui-map/<event>"`, `msg.payload.event`, and `msg._client`:
+
+- `click`: `{ event: "click", lat, lng }`
+- `marker-click`: `{ event: "marker-click", name, lat, lng, layer, data }`
+- `marker-drag`: `{ event: "marker-drag", name, lat, lng, layer, data }`
+- `shape-click`: `{ event: "shape-click", name, type, layer, data }`
+- `draw`: `{ event: "draw", item }`
+- `view`: `{ event: "view", lat, lng, zoom, bounds }`
+- `layer-change`: `{ event: "layer-change", baseLayer, label }`
+
+## Offline / Self-Hosted Tile Servers
+
+Select **Custom XYZ Tile Server** (or **Custom WMS Server**) in the node editor and point **Tile URL** to your local tile server, e.g.:
+- `http://tiles.local:8080/styles/basic/{z}/{x}/{y}.png` (TileServer GL / PMTiles proxy)
+- `http://localhost:1880/tiles/{z}/{x}/{y}.png` (served from Node-RED's `httpStatic` folder)
+
+## Development
+
+```bash
+npm install
+npm test        # Run server-side mapState unit tests
+npm run build   # Build resources/ui-map.umd.js
+npm run dev     # Watch build with source maps
+```
+
+Import `examples/demo-flow.json` inside Node-RED for a ready-to-run fleet, geofence, heatmap, and drawing demo.
+
+## License
+
+Apache-2.0
