@@ -35,7 +35,12 @@
   "scripts": {
     "build": "vite build",
     "dev": "NODE_ENV=development vite build --watch",
-    "test": "node --test test/*.test.js"
+    "test:unit": "node --test test/*.test.js",
+    "test:ui": "vitest run",
+    "test": "npm run test:unit && npm run test:ui",
+    "test:e2e": "playwright test",
+    "workbench": "d2-workbench",
+    "dev:nodered": "d2-dev"
   },
   "node-red": {
     "version": ">=3.0.0",
@@ -60,10 +65,14 @@
     "@flowfuse/node-red-dashboard": ">=1.10.0"
   },
   "devDependencies": {
+    "@cgjgh/node-red-dashboard-2-test-kit": "git+https://github.com/cgjgh/node-red-dashboard-2-test-kit.git#main",
     "@vitejs/plugin-vue": "^5.1.0",
+    "@vue/test-utils": "^2.4.6",
+    "happy-dom": "^15.11.7",
     "vite": "^5.4.0",
     "vite-plugin-css-injected-by-js": "^3.5.0",
     "vite-plugin-static-copy": "^1.0.6",
+    "vitest": "^2.1.8",
     "vue": "^3.4.0",
     "vuex": "^4.1.0"
   }
