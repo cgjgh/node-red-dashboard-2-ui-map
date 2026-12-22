@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.3](https://github.com/cgjgh/node-red-dashboard-2-ui-map/compare/v1.0.2...v1.0.3) (2026-12-22)
+
+
+### Miscellaneous Chores
+
+* publish updated README to npm ([0897183](https://github.com/cgjgh/node-red-dashboard-2-ui-map/commit/089718346923247750f9c39496ab157c407f58cb))
+
 ## [1.0.2](https://github.com/cgjgh/node-red-dashboard-2-ui-map/compare/v1.0.1...v1.0.2) (2026-12-22)
 
 
