@@ -1,8 +1,27 @@
 # @cgjgh/node-red-dashboard-2-ui-map
 
+[![npm version](https://img.shields.io/npm/v/%40cgjgh%2Fnode-red-dashboard-2-ui-map)](https://www.npmjs.com/package/@cgjgh/node-red-dashboard-2-ui-map)
+[![CI](https://github.com/cgjgh/node-red-dashboard-2-ui-map/actions/workflows/ci.yml/badge.svg)](https://github.com/cgjgh/node-red-dashboard-2-ui-map/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Dashboard 2.0](https://img.shields.io/badge/FlowFuse-Dashboard%202.0-2196F3)](https://dashboard.flowfuse.com/)
+
 A native interactive **Leaflet** map widget for **FlowFuse Node-RED Dashboard 2.0** (`@flowfuse/node-red-dashboard`).
 
 Drop it onto any Dashboard 2.0 page without iframes, proxy redirect headaches, or external CDNs for the UI code. State is persisted in Dashboard 2's server-side datastore so markers, trails, shapes, heatmaps, and camera views survive page refreshes and synchronize across clients.
+
+![ui-map dark theme fleet tracking, geofences, and popup preview](https://raw.githubusercontent.com/cgjgh/node-red-dashboard-2-ui-map/main/assets/preview-dark.png)
+
+## Previews
+
+### Heatmap Layer & GeoJSON Corridor (Light Theme)
+
+Pure-ESM canvas thermal heatmap rendered directly over Dashboard 2.0 light tiles:
+
+![ui-map light theme heatmap and GeoJSON corridor preview](https://raw.githubusercontent.com/cgjgh/node-red-dashboard-2-ui-map/main/assets/preview-heatmap-light.png)
+
+### Node & Flow Overview
+
+![ui-map Node-RED flow overview](https://raw.githubusercontent.com/cgjgh/node-red-dashboard-2-ui-map/main/assets/node-flow.png)
 
 ## Features
 
