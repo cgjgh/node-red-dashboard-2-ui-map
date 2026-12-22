@@ -9,8 +9,8 @@
     }
 
     RED.nodes.registerType('ui-map', {
-      category: 'dashboard 2',
-      color: '#2196F3',
+      category: RED._('@flowfuse/node-red-dashboard/ui-base:ui-base.label.category'),
+      color: RED._('@flowfuse/node-red-dashboard/ui-base:ui-base.colors.medium'),
       defaults: {
         group: { type: 'ui-group', required: true },
         name: { value: '' },
