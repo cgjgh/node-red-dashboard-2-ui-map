@@ -1,6 +1,6 @@
 {
   "name": "@cgjgh/node-red-dashboard-2-ui-map",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Native interactive Leaflet map widget for FlowFuse Node-RED Dashboard 2.0 with markers, clustering, live tracks, geofences, GeoJSON, heatmaps, drawing tools, and offline/custom tile servers.",
   "license": "Apache-2.0",
   "repository": {
