@@ -65,7 +65,7 @@
     "@flowfuse/node-red-dashboard": ">=1.10.0"
   },
   "devDependencies": {
-    "@cgjgh/node-red-dashboard-2-test-kit": "git+https://github.com/cgjgh/node-red-dashboard-2-test-kit.git#main",
+    "@cgjgh/node-red-dashboard-2-test-kit": "^0.2.0",
     "@vitejs/plugin-vue": "^5.1.0",
     "@vue/test-utils": "^2.4.6",
     "happy-dom": "^15.11.7",

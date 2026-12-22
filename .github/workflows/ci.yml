@@ -28,11 +28,6 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: npm
 
-      - name: Configure GitHub HTTPS access
-        run: |
-          git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
-          git config --global url."https://github.com/".insteadOf "git@github.com:"
-
       - name: Install dependencies
         run: npm ci
 
@@ -56,11 +51,6 @@ jobs:
         with:
           node-version: 22
           cache: npm
-
-      - name: Configure GitHub HTTPS access
-        run: |
-          git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
-          git config --global url."https://github.com/".insteadOf "git@github.com:"
 
       - name: Install dependencies
         run: npm ci
